@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FWMS | Food Wastage Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <style>
+        :root {
+            --bg-dark: #05070a;
+            --neon-mint: #00ffaa;
+            --neon-blue: #00d2ff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-dark);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glow Background */
+        .glow-overlay {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at 10% 10%, rgba(0, 255, 170, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 5%;
+            background: rgba(5, 7, 10, 0.8);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            font-weight: 700;
+        }
+
+        .logo span { color: var(--neon-mint); }
+
+        .nav-links a {
+            color: #888;
+            text-decoration: none;
+            margin-right: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .nav-links a.active, .nav-links a:hover { color: var(--neon-mint); }
+
+        .btn-emergency {
+            background: transparent;
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-emergency:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        /* Main Split Layout */
+        .split-view {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 100px;
+        }
+
+        /* Left Side: Branding */
+        .branding-side {
+            flex: 1;
+            padding: 80px 5%;
+        }
+
+        .content-sticky {
+            position: sticky;
+            top: 150px;
+        }
+
+        .version-tag {
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin: 20px 0;
+            text-transform: uppercase;
+        }
+
+        .text-neon {
+            color: var(--neon-mint);
+            text-shadow: 0 0 30px rgba(0, 255, 170, 0.2);
+        }
+
+        .branding-side p {
+            color: #888;
+            max-width: 420px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .live-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 50px;
+        }
+
+        .stat-box {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: 20px;
+            flex: 1;
+        }
+
+        .stat-box .label {
+            font-size: 0.7rem;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-box .val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--neon-blue);
+        }
+
+        /* Right Side: Menu List */
+        .menu-side {
+            flex: 1.2;
+            padding: 80px 5%;
+            background: rgba(255, 255, 255, 0.01);
+            border-left: 1px solid var(--border);
+        }
+
+        .menu-header { margin-bottom: 40px; }
+        .menu-header h2 { font-size: 2.2rem; margin-bottom: 10px; font-weight: 700; }
+        .menu-header p { color: #666; font-size: 1rem; }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .menu-item-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .item-img {
+            width: 110px;
+            height: 110px;
+            border-radius: 20px;
+            background-size: cover;
+            background-position: center;
+            border: 1px solid var(--border);
+        }
+
+        .item-info { flex: 1; }
+        
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .top-row h3 { font-size: 1.4rem; font-weight: 700; }
+
+        .badge {
+            font-size: 0.6rem;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .badge.veg { background: rgba(0, 255, 170, 0.1); color: var(--neon-mint); }
+        .badge.nonveg { background: rgba(255, 68, 68, 0.1); color: #ff4444; }
+
+        .specs {
+            display: flex;
+            gap: 20px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .specs span { display: flex; align-items: center; gap: 8px; }
+        .specs i { color: var(--neon-blue); font-size: 0.8rem; }
+
+        /* Custom Checkbox Indicator */
+        .selection-indicator {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hover & Active States */
+        .menu-item-card:hover {
+            transform: translateX(15px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--neon-mint);
+        }
+
+        .menu-item-card.selected {
+            border-color: var(--neon-mint);
+            background: rgba(0, 255, 170, 0.05);
+        }
+
+        .menu-item-card.selected .selection-indicator {
+            background: var(--neon-mint);
+            border-color: var(--neon-mint);
+            box-shadow: 0 0 15px var(--neon-mint);
+        }
+
+        /* Floating Action Bar */
+        .action-bar {
+            position: fixed;
+            bottom: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 700px;
+            background: #fff;
+            color: #000;
+            padding: 20px 40px;
+            border-radius: 100px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 2000;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+
+        .action-bar.active { bottom: 40px; }
+
+        .summary { font-weight: 800; font-size: 1.1rem; }
+        .summary span { color: var(--primary-dark); }
+
+        .btn-finalize {
+            background: var(--bg-dark);
+            color: #fff;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 800;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-finalize:hover {
+            background: var(--neon-mint);
+            color: #000;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .split-view { flex-direction: column; }
+            h1 { font-size: 3.5rem; }
+            .branding-side, .menu-side { flex: none; width: 100%; border-left: none; }
+            .action-bar { width: 95%; padding: 15px 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-overlay"></div>
+
+    <nav class="navbar">
+        <div class="logo">FWMS<span>SYSTEM</span></div>
+        <div class="nav-links">
+            <a href="#" class="active">KITCHEN</a>
+            <a href="#">LOGISTICS</a>
+            <a href="#">IMPACT</a>
+            <button class="btn-emergency">EMERGENCY LIST</button>
+        </div>
+    </nav>
+
+    <main class="split-view">
+        <section class="branding-side">
+            <div class="content-sticky">
+                <span class="version-tag">SYSTEM MODULE V4.2</span>
+                <h1>CURATED <br><span class="text-neon">SURPLUS</span></h1>
+                <p>Manage high-volume food donations with industrial precision. Select batches from your menu to alert nearby verified NGOs.</p>
+                
+                <div class="live-stats">
+                    <div class="stat-box">
+                        <span class="label">CO2 Offset</span>
+                        <span class="val">1.4T</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="label">Live NGOs</span>
+                        <span class="val">128+</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="menu-side">
+            <div class="menu-header">
+                <h2>Restaurant Surplus Menu</h2>
+                <p>Select items below to generate a donation manifest.</p>
+            </div>
+
+            <div class="menu-list">
+                <div class="menu-item-card" onclick="toggleItem(this)">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1541529086526-db283c563270?auto=format&fit=crop&w=300&q=80');"></div>
+                    <div class="item-info">
+                        <div class="top-row">
+                            <h3>Paneer Butter Masala</h3>
+                            <span class="badge veg">VEG</span>
+                        </div>
+                        <div class="specs">
+                            <span><i class="fas fa-temperature-high"></i> 68°C</span>
+                            <span><i class="fas fa-clock"></i> 3h Expiry</span>
+                            <span><i class="fas fa-layer-group"></i> 25 Packs</span>
+                        </div>
+                    </div>
+                    <div class="selection-indicator"><i class="fas fa-check" style="font-size: 10px; color: black;"></i></div>
+                </div>
+
+                <div class="menu-item-card" onclick="toggleItem(this)">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?auto=format&fit=crop&w=300&q=80');"></div>
+                    <div class="item-info">
+                        <div class="top-row">
+                            <h3>Jeera Saffron Rice</h3>
+                            <span class="badge veg">VEG</span>
+                        </div>
+                        <div class="specs">
+                            <span><i class="fas fa-temperature-high"></i> 72°C</span>
+                            <span><i class="fas fa-clock"></i> 5h Expiry</span>
+                            <span><i class="fas fa-layer-group"></i> 40 Packs</span>
+                        </div>
+                    </div>
+                    <div class="selection-indicator"><i class="fas fa-check" style="font-size: 10px; color: black;"></i></div>
+                </div>
+
+                <div class="menu-item-card" onclick="toggleItem(this)">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=300&q=80');"></div>
+                    <div class="item-info">
+                        <div class="top-row">
+                            <h3>Artisan Bread Mix</h3>
+                            <span class="badge veg">VEG</span>
+                        </div>
+                        <div class="specs">
+                            <span><i class="fas fa-wind"></i> Ambient</span>
+                            <span><i class="fas fa-clock"></i> 24h Expiry</span>
+                            <span><i class="fas fa-layer-group"></i> 15 Units</span>
+                        </div>
+                    </div>
+                    <div class="selection-indicator"><i class="fas fa-check" style="font-size: 10px; color: black;"></i></div>
+                </div>
+
+                <div class="menu-item-card" onclick="toggleItem(this)">
+                    <div class="item-img" style="background-image: url('https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=300&q=80');"></div>
+                    <div class="item-info">
+                        <div class="top-row">
+                            <h3>Belgian Chocolate Mousse</h3>
+                            <span class="badge nonveg">NON-VEG</span>
+                        </div>
+                        <div class="specs">
+                            <span><i class="fas fa-snowflake"></i> 4°C Store</span>
+                            <span><i class="fas fa-clock"></i> 6h Expiry</span>
+                            <span><i class="fas fa-layer-group"></i> 10 Units</span>
+                        </div>
+                    </div>
+                    <div class="selection-indicator"><i class="fas fa-check" style="font-size: 10px; color: black;"></i></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="action-bar" class="action-bar">
+        <div class="summary">
+            <span id="selected-count">0</span> Items Staged for Distribution
+        </div>
+        <button class="btn-finalize" onclick="finalize()">INITIATE PICKUP →</button>
+    </div>
+
+    <script>
+        let count = 0;
+        function toggleItem(card) {
+            card.classList.toggle('selected');
+            const isSelected = card.classList.contains('selected');
+            
+            count = isSelected ? count + 1 : count - 1;
+            
+            const bar = document.getElementById('action-bar');
+            document.getElementById('selected-count').innerText = count;
+            
+            if (count > 0) {
+                bar.classList.add('active');
+            } else {
+                bar.classList.remove('active');
+            }
+        }
+
+        function finalize() {
+            alert("SUCCESS: Donation manifest has been pushed to nearby verified NGOs. Please wait for pickup confirmation.");
+            location.reload();
+        }
+    </script>
+</body>
+</html>
